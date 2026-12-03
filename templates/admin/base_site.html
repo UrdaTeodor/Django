@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{# L4T1C8, L4T1C9: suprascrie base_site.html al adminului (Curs 4, slide 16-17) #}
+
+{# L4T1C8, L4T1C9: blocurile title si branding din base_site.html-ul Django, cu sigla adaugata #}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'tenis_masa/imagini/sigla.png' %}" alt="sigla" height="30"> {{ site_header|default:_('Django administration') }}</a></div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{# L4T1C9: fara tema intunecata, ca sa se aplice mereu culorile de mai jos #}
+{% block dark-mode-vars %}{% endblock %}
+
+{# L4T1C9: culorile adminului, prin variabilele CSS (Curs 4, slide 17) #}
+{% block extrahead %}
+{{ block.super }}
+<style>
+    :root {
+        --primary: #c0392b;
+        --secondary: #7b241c;
+        --primary-fg: #ffffff;
+        --body-bg: #fdf2e9;
+        --breadcrumbs-bg: #a93226;
+        --selected-row: #f9e79f;
+    }
+</style>
+{% endblock %}

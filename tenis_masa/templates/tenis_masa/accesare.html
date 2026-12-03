@@ -1,0 +1,24 @@
+{% extends "tenis_masa/baza.html" %}
+{# L2T1C5: pagina /accesare[id], cu toate informatiile accesarii (Curs 2, slide 10 si 14) #}
+
+{% block title %}Accesarea {{ id }} - TopSpin{% endblock %}
+
+{% block content %}
+    {% if acc %}
+        <h1>Accesarea #{{ acc.id }}</h1>
+        <dl class="detalii-accesare">
+            <dt>id</dt><dd>{{ acc.id }}</dd>
+            <dt>IP client</dt><dd>{{ acc.ip_client }}</dd>
+            <dt>URL (fara parametri)</dt><dd>{{ acc.url }}</dd>
+            <dt>URL complet (string_url)</dt><dd>{{ acc.string_url }}</dd>
+            <dt>Pagina</dt><dd>{{ acc.pagina }}</dd>
+            <dt>Parametri (lista_parametri)</dt><dd>{{ acc.lista_parametri }}</dd>
+        </dl>
+        {# sectiunea cu data, ca HTML #}
+        {{ acc.calculeaza_data|safe }}
+    {% else %}
+        <h1>Accesare inexistenta</h1>
+        <p class="eroare">Nu exista nicio accesare cu id-ul {{ id }}.</p>
+    {% endif %}
+    <p><a href="{% url 'log' %}">Inapoi la log</a></p>
+{% endblock %}

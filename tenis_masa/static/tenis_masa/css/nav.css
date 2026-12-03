@@ -1,0 +1,77 @@
+/* L2T2C5: nav.css, cu meniul derulant si celelalte reguli de stil ale site-ului */
+
+/* L2T2C5: meniul derulant (submeniul apare la hover) */
+.meniu li {
+    display: inline-block;
+    position: relative;
+}
+.submeniu {
+    display: none;
+    position: absolute;
+    background: white;
+    border: 1px solid black;
+    padding: 0;
+    list-style: none;
+}
+.meniu li:hover .submeniu {
+    display: block;
+}
+.submeniu li {
+    display: block;
+}
+
+/* L2T2C5: culoarea de fundal si afisarea pe ecrane mici */
+body {
+    background: #eeeeee;
+}
+@media (max-width: 600px) {
+    .meniu li {
+        display: block;
+    }
+    .submeniu {
+        position: static;
+    }
+}
+
+/* L4T3C1: chenarul produsului (culoarea vine din template) */
+.produs {
+    border: 2px solid black;
+    padding: 5px;
+}
+
+/* L5T1: stilul fiecarui tip de mesaj (tagurile din MESSAGE_TAGS, Curs 5, slide 4) */
+.debug {
+    background: lightgray;
+}
+.informatie {
+    background: lightblue;
+}
+.success {
+    background: lightgreen;
+}
+.warning {
+    background: yellow;
+}
+.fail {
+    background: pink;
+}
+
+/* L5T3C5f: mesajul urgent are chenar rosu, iar fiecare tip de mesaj are alta culoare */
+.urgent {
+    border: 3px solid red;
+}
+.tip-reclamatie {
+    background: #ffdddd;
+}
+.tip-intrebare {
+    background: #ddddff;
+}
+.tip-review {
+    background: #ffffcc;
+}
+.tip-cerere {
+    background: #ddffdd;
+}
+.tip-programare {
+    background: #e8e8e8;
+}

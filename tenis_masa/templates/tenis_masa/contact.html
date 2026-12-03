@@ -1,0 +1,56 @@
+{% extends "tenis_masa/baza.html" %}
+{% load static %}
+{# L5T3C1: pagina de contact; fiecare litera a-n e un rand al formularului (Curs 5, slide 13 si 19) #}
+
+{% block title %}Contact - TopSpin{% endblock %}
+
+{% block content %}
+    <h1>Contact</h1>
+
+    {# multipart/form-data, pentru imagini (Curs 5, slide 8) #}
+    <form method="post" action="{% url 'contact' %}" enctype="multipart/form-data" id="form-contact">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {# L5T3C1a: nume si prenume #}
+        <div>{{ form.nume.label_tag }} {{ form.nume }} {{ form.nume.errors }} {{ form.prenume.label_tag }} {{ form.prenume }} {{ form.prenume.help_text }} {{ form.prenume.errors }}</div>
+        {# L5T3C1b: CNP, cu contorul de cifre (contact.js) #}
+        <div>{{ form.cnp.label_tag }} {{ form.cnp }} <span id="contor-cnp"></span> {{ form.cnp.errors }}</div>
+        {# L5T3C1c: data nasterii (calendar) #}
+        <div>{{ form.data_nasterii.label_tag }} {{ form.data_nasterii }} {{ form.data_nasterii.errors }}</div>
+        {# L5T3C1d: e-mail si confirmare #}
+        <div>{{ form.email.label_tag }} {{ form.email }} {{ form.email.errors }} {{ form.confirmare_email.label_tag }} {{ form.confirmare_email }} {{ form.confirmare_email.errors }}</div>
+        {# L5T3C1e: telefon #}
+        <div>{{ form.telefon.label_tag }} {{ form.telefon }} {{ form.telefon.help_text }} {{ form.telefon.errors }}</div>
+        {# L5T3C1f: tipul mesajului #}
+        <div>{{ form.tip_mesaj.label_tag }} {{ form.tip_mesaj }} {{ form.tip_mesaj.errors }}</div>
+        {# L5T3C1g: departamentul (lista se schimba dupa tipul mesajului, in contact.js) #}
+        <div>{{ form.departament.label_tag }} {{ form.departament }} {{ form.departament.errors }}</div>
+        {# L5T3C1h: subiect #}
+        <div>{{ form.subiect.label_tag }} {{ form.subiect }} {{ form.subiect.errors }}</div>
+        {# L5T3C1i: minimul de zile de asteptare #}
+        <div>{{ form.minim_zile_asteptare.label_tag }} {{ form.minim_zile_asteptare }} {{ form.minim_zile_asteptare.errors }}</div>
+        {# L5T3C1j: mesajul #}
+        <div>{{ form.mesaj.label_tag }} {{ form.mesaj }} {{ form.mesaj.errors }}</div>
+        {# L5T3C1k: pana la 3 imagini, care apar pe rand (contact.js) #}
+        <div>
+            <span id="camp-imagine-1">{{ form.imagine_1.label_tag }} {{ form.imagine_1 }} {{ form.imagine_1.errors }}</span>
+            <span id="camp-imagine-2">{{ form.imagine_2.label_tag }} {{ form.imagine_2 }} {{ form.imagine_2.errors }}</span>
+            <span id="camp-imagine-3">{{ form.imagine_3.label_tag }} {{ form.imagine_3 }} {{ form.imagine_3.errors }}</span>
+            <span id="mesaj-imagini" hidden>Ai atins numarul maxim de imagini.</span>
+        </div>
+        {# L5T3C1l: acordul GDPR #}
+        <div>{{ form.gdpr }} {{ form.gdpr.label_tag }} {{ form.gdpr.errors }}</div>
+        {# L5T3C1m: codul cererii, camp ascuns #}
+        {{ form.cod_cerere }} {{ form.cod_cerere.errors }}
+        {# L5T3C1n: butoanele de trimitere si de resetare #}
+        <div><button type="submit" id="buton-trimite">Trimite</button> <button type="reset">Reseteaza</button></div>
+    </form>
+
+    {# L5T3C1g: departamentele fiecarui tip de mesaj, ca JSON pentru contact.js #}
+    {{ departamente_pe_tip|json_script:"departamente-pe-tip" }}
+{% endblock %}
+
+{% block scripts %}
+    {# scriptul paginii, din folderul static (Curs 2, slide 19) #}
+    <script src="{% static 'tenis_masa/js/contact.js' %}"></script>
+{% endblock %}

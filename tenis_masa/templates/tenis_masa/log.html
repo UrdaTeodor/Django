@@ -1,0 +1,78 @@
+{% extends "tenis_masa/baza.html" %}
+{# L2T1C1, L2T1C2, L2T1C3, L2T1C4, L2T1C5, L2T2C7: pagina /log (Curs 2, slide 12, 14, 15 si 16) #}
+
+{% block title %}Log accesari - TopSpin{% endblock %}
+
+{% block content %}
+    <h1>Log accesari</h1>
+
+    {% for eroare in erori %}
+        <p class="eroare">{{ eroare }}</p>
+    {% endfor %}
+
+    {% if coloane_tabel %}
+        {# L2T1C4: tabelul cu proprietatile cerute in parametrul tabel #}
+        <table class="tabel-log">
+            <tr>
+                {% for coloana in coloane_tabel %}
+                    <th>{{ coloana }}</th>
+                {% endfor %}
+            </tr>
+            {% for rand in randuri_tabel %}
+                <tr>
+                    {% for celula in rand %}
+                        <td>{{ celula }}</td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        {# L2T1C1: lista cererilor; id-ul e link spre /accesare[id] #}
+        <ul class="lista-log">
+            {% for acc in lista %}
+                <li><a href="{% url 'accesare' acc.id %}">#{{ acc.id }}</a> {{ acc.string_url }} &middot; IP {{ acc.ip_client }}</li>
+            {% empty %}
+                <li>Nicio accesare de afisat.</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {# L2T1C1: mesajul de eroare, cand se cer mai multe accesari decat exista #}
+    {% if eroare_ultimele %}
+        <p class="eroare">{{ eroare_ultimele }}</p>
+    {% endif %}
+
+    {# L2T1C5: pagina cea mai putin si cea mai mult accesata #}
+    {% if pagina_min %}
+        <p>Pagina cea mai putin accesata: <b>{{ pagina_min }}</b></p>
+        <p>Pagina cea mai accesata: <b>{{ pagina_max }}</b></p>
+    {% endif %}
+
+    {# L2T1C2: ?accesari=nr #}
+    {% if numar_accesari is not None %}
+        <section>
+            <h2>Numar accesari</h2>
+            <p>De la pornirea serverului au fost {{ numar_accesari }} accesari.</p>
+        </section>
+    {% endif %}
+
+    {# L2T1C3: ?accesari=detalii #}
+    {% if detalii_accesari %}
+        <section>
+            <h2>Detalii accesari</h2>
+            <ul>
+                {% for detaliu in detalii_accesari %}
+                    <li>{{ detaliu }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {# L2T1C3: sectiunea "Parametri" #}
+    <section>
+        <h2>Parametri</h2>
+        <p>
+            Pagina a primit {{ nume_parametri|length }} parametri{% if nume_parametri %}: {{ nume_parametri|join:", " }}{% endif %}.
+        </p>
+    </section>
+{% endblock %}

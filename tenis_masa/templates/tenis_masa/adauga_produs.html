@@ -1,0 +1,13 @@
+{% extends "tenis_masa/baza.html" %}
+{# L5T4: pagina de adaugare a unui produs (Curs 5, slide 30) #}
+
+{% block title %}Adauga produs{% endblock %}
+
+{% block content %}
+    <h1>Adauga un produs</h1>
+    <form method="post" action="{% url 'adauga_produs' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Adauga produsul</button>
+    </form>
+{% endblock %}

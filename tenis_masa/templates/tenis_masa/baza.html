@@ -1,0 +1,77 @@
+{% load static %}
+{# L2T2C2: template-ul de baza, cu header, main si footer (Curs 2, slide 14) #}
+{# L4T3: in folderul templates/tenis_masa (namespacing, Curs 2, slide 9) #}
+<!DOCTYPE html>
+<html lang="ro">
+    <head>
+        <meta charset="utf-8">
+        {# L2T2C5: necesar pentru regula responsive din nav.css #}
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}TopSpin{% endblock %}</title>
+        {# L2T2C5: nav.css (tagul static, Curs 2, slide 19) #}
+        <link rel="stylesheet" href="{% static 'tenis_masa/css/nav.css' %}">
+        {# L4T3C9: iconitele FontAwesome ale categoriilor #}
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    </head>
+    <body>
+        <header>
+            {# L2T2C1, L2T2C4: meniul cu submeniuri (tagul url, Curs 2, slide 15) #}
+            <ul class="meniu">
+                <li>
+                    {# submeniul spre sectiunile paginii principale (Curs 2, slide 11) #}
+                    {% url "index" as acasa %}
+                    <a href="{{ acasa }}">Acasa</a>
+                    <ul class="submeniu">
+                        <li><a href="{{ acasa }}#despre-magazin">Despre magazin</a></li>
+                        <li><a href="{{ acasa }}#promotii">Promotii</a></li>
+                        <li><a href="{{ acasa }}#orar">Orar</a></li>
+                    </ul>
+                </li>
+                <li><a href="{% url 'produse' %}">Produse</a></li>
+                <li>
+                    {# L4T3C8: categoriile din baza de date, prin context processor (Curs 2, slide 12 si 22-24) #}
+                    <a href="{% url 'produse' %}">Categorii</a>
+                    <ul class="submeniu">
+                        {% for cat in categorii_meniu %}
+                            <li><a href="{% url 'categorie' cat.nume %}">{{ cat.nume }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li>
+                    <a href="{% url 'despre' %}">Despre</a>
+                    <ul class="submeniu">
+                        <li><a href="{% url 'istoric' %}">Istoric</a></li>
+                        <li><a href="{% url 'turnee' %}">Turnee</a></li>
+                        <li><a href="{% url 'ghid' %}">Ghid</a></li>
+                    </ul>
+                </li>
+                <li><a href="{% url 'contact' %}">Contact</a></li>
+                <li><a href="{% url 'cos_virtual' %}">Cos virtual</a></li>
+            </ul>
+        </header>
+
+        <main>
+            {# L5T1: mesajele, pe toate paginile (Curs 5, slide 6) #}
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li class="{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer>
+            {# L2T2C6: IP-ul utilizatorului, pus pe request de middleware (Curs 2, slide 25) #}
+            <p>IP-ul tau: {{ request.ip_client }}</p>
+            {# L2T2C6: copyright-ul si datele firmei, din context processor (Curs 2, slide 22-24) #}
+            <p>{{ copyright }}</p>
+            <p>{{ firma.nume }}, infiintata in {{ firma.an_infiintare }}, {{ firma.adresa }}, tel. {{ firma.telefon }}, {{ firma.email }}, program: {{ firma.program }}</p>
+        </footer>
+
+        {# scripturile paginilor (Curs 2, slide 14 si 19) #}
+        {% block scripts %}{% endblock %}
+    </body>
+</html>

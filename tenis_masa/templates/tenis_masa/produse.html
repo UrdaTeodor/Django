@@ -1,0 +1,92 @@
+{% extends "tenis_masa/baza.html" %}
+{% load static %}
+{# L4T3C1, L4T3C7: pagina cu toate produsele si paginile categoriilor (Curs 2, slide 14; Curs 4, slide 20) #}
+
+{% block title %}{% if categorie %}{{ categorie.nume }}{% else %}Produse{% endif %} - TopSpin{% endblock %}
+
+{% block content %}
+    {% if categorie %}
+        {# L4T3C7, L4T3C10: detaliile categoriei, cu culoarea si iconita ei #}
+        <h1 style="color: {{ categorie.culoare }};"><i class="{{ categorie.sigla }}"></i> {{ categorie.nume }}</h1>
+        <p>{{ categorie.descriere }}</p>
+    {% else %}
+        <h1>Produse</h1>
+    {% endif %}
+
+    {# L5T2C1: formularul de filtrare, cu GET (Curs 5, slide 8 si 13); strans implicit, deschis daca are erori #}
+    <details{% if form.errors %} open{% endif %}>
+    <summary>Filtreaza produsele</summary>
+    <form method="get" action="">
+        {{ form.as_p }}
+        {# L5T2C3: sortarea si tagurile active raman aplicate #}
+        {% if coloana %}<input type="hidden" name="coloana" value="{{ coloana }}">{% endif %}
+        {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+        {% for tag in taguri_active %}<input type="hidden" name="tag" value="{{ tag }}">{% endfor %}
+        {# L5T2C7: valoarea anterioara a paginarii #}
+        <input type="hidden" name="pe_pagina_anterior" value="{{ produse_pe_pagina }}">
+        <button type="submit">Filtreaza</button>
+        {# L5T2C10: resetarea filtrelor, cu confirmare #}
+        <a href="{{ request.path }}" onclick="return confirm('Daca resetezi, pierzi filtrele puse. Continui?');">Reseteaza filtrele</a>
+    </form>
+    </details>
+
+    {# L4T3C3: sortarea dupa o coloana, crescator (a) sau descrescator (d) #}
+    <p>
+        Sorteaza dupa:
+        <a href="?{{ parametri_fara_sortare }}&coloana=nume&sort=a">nume ↑</a> <a href="?{{ parametri_fara_sortare }}&coloana=nume&sort=d">↓</a>,
+        <a href="?{{ parametri_fara_sortare }}&coloana=pret&sort=a">pret ↑</a> <a href="?{{ parametri_fara_sortare }}&coloana=pret&sort=d">↓</a>,
+        <a href="?{{ parametri_fara_sortare }}&coloana=data_adaugare&sort=a">data ↑</a> <a href="?{{ parametri_fara_sortare }}&coloana=data_adaugare&sort=d">↓</a>
+    </p>
+
+    {# L4T3C5: tagurile active; "x" scoate tagul din filtrare #}
+    {% if butoane_taguri %}
+        <p>
+            Taguri active:
+            {% for buton in butoane_taguri %}
+                <a href="{{ buton.link }}">[{{ buton.tag }} x]</a>
+            {% endfor %}
+        </p>
+    {% endif %}
+
+    {# L4T3C6: intervalul afisat si paginarea (include, Curs 2, slide 14) #}
+    {% if text_interval %}<p>{{ text_interval }}</p>{% endif %}
+    {% include "tenis_masa/paginare.html" %}
+
+    {# mesajul "Nu mai sunt produse" (Curs 4, slide 29) #}
+    {% if eroare %}<p>{{ eroare }}</p>{% endif %}
+
+    {# L5T2C8: produsele pe numarul de coloane ales #}
+    <div style="display: grid; grid-template-columns: repeat({{ coloane }}, 1fr); gap: 10px;">
+        {% for prod in pagina.object_list %}
+            {# L4T3C1, L4T3C9: fiecare produs intr-un chenar cu culoarea categoriei #}
+            <div class="produs" style="border-color: {{ prod.categorie.culoare }};">
+                {# imaginea produsului sau imaginea implicita (Curs 3, slide 23) #}
+                {% if prod.imagine %}
+                    <img src="{{prod.imagine.url}}" alt="[imagine {{prod.nume}}]" width="150" />
+                {% else %}
+                    <img src="{% static 'tenis_masa/imagini/imagine-indisponibila.png' %}" alt="imagine indisponibila" width="150">
+                {% endif %}
+                {# L4T3C2: numele e link spre pagina produsului #}
+                <h3><a href="{{ prod.get_absolute_url }}">{{ prod.nume }}</a></h3>
+                {# L4T3C9, L4T3C10: categoria cu iconita si culoarea ei, ca link (Curs 2, slide 15) #}
+                <p><a href="{% url 'categorie' prod.categorie.nume %}" style="color: {{ prod.categorie.culoare }};"><i class="{{ prod.categorie.sigla }}"></i> {{ prod.categorie.nume }}</a></p>
+                {# L4T3C1: cateva specificatii (filtrul default, Curs 2, slide 16) #}
+                <p>Pret: {{ prod.pret }} lei<br>Nivel: {{ prod.get_nivel_jucator_display }}<br>Brand: {{ prod.brand.nume|default:"-" }}</p>
+                {# L4T3C4: marcaj pentru stoc limitat (sub STOC_MIN) #}
+                {% if prod.stoc < stoc_min %}<p><b>Stoc limitat ({{ prod.stoc }} buc.)</b></p>{% endif %}
+                {# L4T3C4: tagurile, ca linkuri care adauga parametrul tag in url #}
+                <p>
+                    {% for tag in prod.taguri %}
+                        <a href="?{{ parametri_fara_pagina }}&tag={{ tag|urlencode }}">#{{ tag }}</a>
+                    {% endfor %}
+                </p>
+            </div>
+        {% empty %}
+            {# L5T2C2: mesaj cand nu e niciun produs #}
+            <p>Nu am gasit niciun produs.</p>
+        {% endfor %}
+    </div>
+
+    {# L4T3C6: paginarea si sub produse #}
+    {% include "tenis_masa/paginare.html" %}
+{% endblock %}

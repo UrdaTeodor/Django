@@ -1,0 +1,53 @@
+{% extends "tenis_masa/baza.html" %}
+{% load static %}
+{# L4T3C2: pagina unui produs, cu toate detaliile (Curs 2, slide 14; Curs 4, slide 20) #}
+
+{% block title %}{{ prod.nume }} - TopSpin{% endblock %}
+
+{% block content %}
+    <h1>{{ prod.nume }}</h1>
+    {# imaginea sau imaginea implicita (Curs 3, slide 23) #}
+    {% if prod.imagine %}
+        <img src="{{prod.imagine.url}}" alt="[imagine {{prod.nume}}]" width="300" />
+    {% else %}
+        <img src="{% static 'tenis_masa/imagini/imagine-indisponibila.png' %}" alt="imagine indisponibila" width="300">
+    {% endif %}
+    <ul>
+        {# L4T3C9, L4T3C10: categoria cu iconita si culoarea ei, ca link spre pagina categoriei #}
+        <li>Categorie: <a href="{% url 'categorie' prod.categorie.nume %}" style="color: {{ prod.categorie.culoare }};"><i class="{{ prod.categorie.sigla }}"></i> {{ prod.categorie.nume }}</a></li>
+        <li>Pret: {{ prod.pret }} lei</li>
+        {# L4T3C4: stocul si marcajul pentru stoc limitat #}
+        <li>Stoc: {{ prod.stoc }} bucati{% if prod.stoc < stoc_min %} <b>(stoc limitat)</b>{% endif %}</li>
+        <li>Nivel: {{ prod.get_nivel_jucator_display }}</li>
+        <li>Brand: {{ prod.brand.nume|default:"-" }}</li>
+        <li>Ambalaj: {{ prod.ambalaj.nume|default:"-" }}</li>
+        <li>Greutate: {{ prod.greutate|default:"-" }} g</li>
+        {# filtrul date din Curs 2, slide 16 #}
+        <li>Adaugat pe: {{ prod.data_adaugare|date:"d.m.Y H:i" }}</li>
+        <li>Descriere: {{ prod.descriere|default:"-" }}</li>
+        {# L4T3C4: tagurile, ca linkuri (Curs 2, slide 15) #}
+        <li>
+            Taguri:
+            {% for tag in prod.taguri %}
+                <a href="{% url 'produse' %}?tag={{ tag|urlencode }}">#{{ tag }}</a>
+            {% endfor %}
+        </li>
+    </ul>
+
+    {# L4T3C2: K produse aleatoare din aceeasi categorie #}
+    <h2>Produse din aceeasi categorie</h2>
+    {% for p in similare %}
+        <p>
+            <a href="{{ p.get_absolute_url }}">
+                {% if p.imagine %}
+                    <img src="{{ p.imagine.url }}" alt="[imagine {{ p.nume }}]" width="100">
+                {% else %}
+                    <img src="{% static 'tenis_masa/imagini/imagine-indisponibila.png' %}" alt="imagine indisponibila" width="100">
+                {% endif %}
+                {{ p.nume }} - {{ p.pret }} lei
+            </a>
+        </p>
+    {% empty %}
+        <p>Nu mai sunt alte produse in aceasta categorie.</p>
+    {% endfor %}
+{% endblock %}

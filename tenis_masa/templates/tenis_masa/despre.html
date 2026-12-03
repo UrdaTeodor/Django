@@ -1,0 +1,22 @@
+{% extends "tenis_masa/baza.html" %}
+{% load static %}
+{# L2T1C5, L2T2C1: pagina /despre, cu doua sectiuni (Curs 2, slide 14) #}
+
+{% block title %}Despre - TopSpin{% endblock %}
+
+{% block content %}
+    <h1>Despre noi</h1>
+
+    {# L2T2C8: imagine din folderul static (Curs 2, slide 19) #}
+    <img src="{% static 'tenis_masa/imagini/despre.png' %}" alt="Echipa TopSpin" width="400">
+
+    <section id="cine-suntem">
+        <h2>Cine suntem</h2>
+        <p>Suntem o echipa de jucatori de tenis de masa care au deschis un magazin.</p>
+    </section>
+
+    <section id="echipa">
+        <h2>Echipa</h2>
+        <p>Andrei se ocupa de produse, Maria de comenzi, iar Radu de service.</p>
+    </section>
+{% endblock %}

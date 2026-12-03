@@ -1,0 +1,25 @@
+{% extends "tenis_masa/baza.html" %}
+{# L5T3C5e, L5T3C5f: mesajele unui departament dintr-o perioada (Curs 2, slide 12 si 14) #}
+
+{% block title %}Mesaje{% endblock %}
+
+{% block content %}
+    <h1>Mesaje {{ departament }}</h1>
+
+    {% for eroare in erori %}
+        <p>{{ eroare }}</p>
+    {% endfor %}
+
+    {% for m in lista_mesaje %}
+        {# L5T3C5f: chenar rosu la mesajele urgente, culoare diferita pe tip de mesaj #}
+        <div class="tip-{{ m.date.tip_mesaj }}{% if m.date.urgent %} urgent{% endif %}">
+            {# L5T3C5e: toate perechile cheie - valoare din fisier #}
+            {% for cheie, valoare in m.date.items %}
+                <b>{{ cheie }}:</b> {% if cheie == "mesaj" %}{{ valoare|safe }}{% else %}{{ valoare }}<br>{% endif %}
+            {% endfor %}
+        </div>
+        <br>
+    {% empty %}
+        <p>Nu sunt mesaje. Exemplu: /tenis_masa/mesaje?departament=Service&amp;an=2026</p>
+    {% endfor %}
+{% endblock %}

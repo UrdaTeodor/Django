@@ -1,0 +1,34 @@
+{% extends "tenis_masa/baza.html" %}
+{% load static %}
+{# L2T2C1, L2T2C3: pagina principala, cu 3 sectiuni legate din submeniul "Acasa" (Curs 2, slide 11 si 14) #}
+
+{% block title %}TopSpin{% endblock %}
+
+{% block content %}
+    <h1>TopSpin</h1>
+
+    {# L2T2C8: imagine din folderul static (Curs 2, slide 19) #}
+    <img src="{% static 'tenis_masa/imagini/acasa.png' %}" alt="Tenis de masa" width="400">
+
+    {# L1T1C2: descrierea proiectului #}
+    <section id="despre-magazin">
+        <h2>Despre magazin</h2>
+        <p>
+            TopSpin este un magazin online de echipament pentru tenis de masa.
+            Vindem palete gata asamblate, dar si lemne si fete separate,
+            mingi, mese, fileuri, incaltaminte si imbracaminte de joc.
+            Produsele vor putea fi filtrate dupa categorie, brand, pret
+            si nivelul jucatorului.
+        </p>
+    </section>
+
+    <section id="promotii">
+        <h2>Promotii</h2>
+        <p>Transport gratuit pentru comenzile de peste 300 de lei.</p>
+    </section>
+
+    <section id="orar">
+        <h2>Orar</h2>
+        <p>Luni - Vineri 9:00 - 18:00, Sambata 10:00 - 14:00.</p>
+    </section>
+{% endblock %}

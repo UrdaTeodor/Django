@@ -1,0 +1,10 @@
+{% extends "tenis_masa/baza.html" %}
+{# L1T1C2, L2T2C7: pagina /info, cu template care extinde baza.html (Curs 2, slide 14) #}
+
+{% block title %}Informatii despre server{% endblock %}
+
+{% block content %}
+    <h1>Informatii despre server</h1>
+    {# L1T1C3, L1T1C10: sectiunea "Data si ora", HTML generat de calculeaza_data() #}
+    {{ sectiune_data|safe }}
+{% endblock %}

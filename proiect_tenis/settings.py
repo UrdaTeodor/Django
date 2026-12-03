@@ -11,6 +11,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+# L4T1C9: os, pentru TEMPLATES -> DIRS (Curs 2, slide 9)
+import os
+# L5T1: nivelurile mesajelor (Curs 5, slide 4)
+from django.contrib.messages import constants as message_constants
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,6 +41,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # L4T3C4: necesara pentru ArrayField (tagurile produselor)
+    'django.contrib.postgres',
+    # L1T1C1: aplicatia tenis_masa (Curs 2, slide 9; Curs 3, slide 4-5)
+    'tenis_masa.apps.TenisMasaConfig',
 ]
 
 MIDDLEWARE = [
@@ -47,6 +55,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # L1T1C8: middleware-ul propriu (Curs 1, slide 32)
+    'tenis_masa.middleware.AccesareMiddleware',
 ]
 
 ROOT_URLCONF = 'proiect_tenis.urls'
@@ -54,13 +64,16 @@ ROOT_URLCONF = 'proiect_tenis.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # L4T1C9: folderul templates al proiectului, cu admin/base_site.html (Curs 2, slide 9; Curs 4, slide 16-17)
+        'DIRS': [os.path.join(BASE_DIR, 'templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                # L2T2C6: context processor propriu (Curs 2, slide 23)
+                'tenis_masa.ctx_processors.procesare',
             ],
         },
     },
@@ -72,10 +85,18 @@ WSGI_APPLICATION = 'proiect_tenis.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# L3T2: baza de date PostgreSQL topspin, cu userul din creare_user.sql (Curs 3, slide 3)
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    'default': { # cheie care specifica baza de date implicita
+        'ENGINE': 'django.db.backends.postgresql', # motorul de baze de date (specific PostgreSQL)
+        'OPTIONS': { # dictionar cu optiunile de conectare
+                'options': '-c search_path=django' # schema din cadrul bazei de date (in acest caz, "django")
+        },
+        'NAME': 'topspin',     # un string cu numele bazei de date
+        'USER': 'topspin',      # username-ul pentru conexiunea la baza de date
+        'PASSWORD': 'topspin',  # parola userului creat in baza de date, cu care ne vom conecta
+        'HOST': 'localhost',  # IP-ul serverului bazei de date (poate fi si localhost)
+        'PORT': '5432',       # portul pentru PostgreSQL (pe care l-ati setat la instalare; portul implicit e 5432
     }
 }
 
@@ -102,9 +123,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# L1T1: limba romana si fusul orar al Romaniei (Curs 2, slide 26)
+LANGUAGE_CODE = 'ro'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Europe/Bucharest'
 
 USE_I18N = True
 
@@ -114,7 +136,46 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+# L2T2C5, L2T2C8: fisierele statice, in tenis_masa/static/tenis_masa/ (Curs 2, slide 18)
+STATIC_URL = '/static/'
+
+# L3T1C12: folderul fisierelor incarcate prin ImageField (Curs 3, slide 19)
+MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = '/media/'
+
+
+# L2T2C6: datele firmei, afisate in footer (email si program sunt caracteristicile alese)
+DATE_FIRMA = {
+    "nume": "TopSpin SRL",
+    "an_infiintare": 2019,
+    "telefon": "0722 123 456",
+    "adresa": "Str. Paletei nr. 7, Bucuresti",
+    "email": "contact@topspin.ro",
+    "program": "Luni - Vineri 9:00 - 18:00, Sambata 10:00 - 14:00",
+}
+
+# L4T3C4: sub acest stoc, produsul e marcat cu "stoc limitat"
+STOC_MIN = 5
+# L4T3C6, L5T2C8: produse pe pagina, implicit (6 se imparte exact la 1, 2 si 3 coloane)
+PROD_PER_PAG = 6
+# L4T3C2: K, numarul de produse aleatoare din aceeasi categorie, pe pagina unui produs
+K_PRODUSE_SIMILARE = 3
+
+
+# L5T1: setarile mesajelor (Curs 5, slide 4); tagurile sunt clasele CSS din nav.css
+MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
+
+#Personalizarea nivelurilor de mesaje:
+MESSAGE_TAGS = {
+    message_constants.DEBUG: 'debug',
+    message_constants.INFO: 'informatie',
+    message_constants.SUCCESS: 'success',
+    message_constants.WARNING: 'warning',
+    message_constants.ERROR: 'fail',
+}
+
+# L5T1: afiseaza si mesajele de debug (Curs 5, slide 4)
+MESSAGE_LEVEL = message_constants.DEBUG
 
 
 # Email

@@ -1,0 +1,9 @@
+{% extends "tenis_masa/baza.html" %}
+{# L4T3C2: pagina de eroare pentru un produs sau o categorie inexistenta, cu codul 404 (Curs 1, slide 18) #}
+
+{% block title %}{{ titlu }}{% endblock %}
+
+{% block content %}
+    <h1>{{ titlu }}</h1>
+    <p>{{ mesaj }}</p>
+{% endblock %}

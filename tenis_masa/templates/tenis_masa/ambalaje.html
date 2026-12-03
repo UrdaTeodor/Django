@@ -1,0 +1,25 @@
+{% extends "tenis_masa/baza.html" %}
+{# Exemplul de paginare din Curs 4, slide 31, pe modelul Ambalaj; extinde baza.html (L2T2C7, Curs 2, slide 14). #}
+
+{% block title %}Ambalaje - TopSpin{% endblock %}
+
+{% block content %}
+        <h1>Afisaj</h1>
+        {% if eroare %}
+            <p class="eroare">{{ eroare }}</p>
+        {% endif %}
+        {% if pagina %}
+        <span>
+            Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}.
+        </span>
+        {% for prod in pagina.object_list %}
+            <p>{{prod.nume}}</p>
+        {% endfor %}
+        {% if pagina.has_previous %}
+            <a href="?pagina={{ pagina.previous_page_number }}">« Anterior</a>
+        {% endif %}
+        {% if pagina.has_next %}
+            <a href="?pagina={{ pagina.next_page_number }}">Urmator »</a>
+        {% endif %}
+        {% endif %}
+{% endblock %}

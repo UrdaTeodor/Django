@@ -1,0 +1,12 @@
+{# L4T3C6: paginarea (Curs 4, slide 31); linkurile pastreaza sortarea si filtrele #}
+{% if pagina %}
+    <p>
+        {% if pagina.has_previous %}
+            <a href="?{{ parametri_fara_pagina }}&pagina={{ pagina.previous_page_number }}">« Anterior</a>
+        {% endif %}
+        Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}.
+        {% if pagina.has_next %}
+            <a href="?{{ parametri_fara_pagina }}&pagina={{ pagina.next_page_number }}">Urmator »</a>
+        {% endif %}
+    </p>
+{% endif %}
