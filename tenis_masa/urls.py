@@ -1,6 +1,30 @@
 # L2T1C5: re_path, pentru rute cu expresii regulate (Curs 2, slide 6)
 from django.urls import path, re_path
+# L9T1: sitemap (Curs 9, slide 26 si 28)
+from django.contrib.sitemaps import GenericSitemap
+from django.contrib.sitemaps.views import sitemap
 from . import views
+from .models import Produs
+from .sitemaps import CategorieSitemap, VederiStaticeSitemap
+
+# L9T1: paginile produselor, cu GenericSitemap (Curs 9, slide 28);
+# adresele vin din get_absolute_url, iar data (lastmod) din data_adaugare
+info_produse = {
+    'queryset': Produs.objects.all(),
+    'date_field': 'data_adaugare',
+}
+sitemap_produse = GenericSitemap(
+    info_produse,
+    priority=0.7,
+    changefreq='weekly'
+)
+
+# L9T1: toate partile sitemap-ului (Curs 9, slide 26)
+sitemaps = {
+    'produse': sitemap_produse,
+    'categorii': CategorieSitemap,
+    'static': VederiStaticeSitemap,
+}
 
 # Rutele aplicatiei (Curs 1, slide 25-27); numele lor sunt folosite cu tagul url (Curs 2, slide 15)
 urlpatterns = [
@@ -33,4 +57,6 @@ urlpatterns = [
     path("ambalaje", views.afisare_produse, name="ambalaje"),
     # L8T1: pagina de test pentru eroarea 403
     path("interzis", views.interzis, name="interzis"),
+    # L9T1: sitemap-ul (Curs 9, slide 26)
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
 ]

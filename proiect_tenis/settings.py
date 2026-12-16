@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # L4T3C4: necesara pentru ArrayField (tagurile produselor)
     'django.contrib.postgres',
+    # L9T1: necesara pentru sitemap (Curs 9, slide 17)
+    'django.contrib.sitemaps',
     # L1T1C1: aplicatia tenis_masa (Curs 2, slide 9; Curs 3, slide 4-5)
     'tenis_masa.apps.TenisMasaConfig',
 ]

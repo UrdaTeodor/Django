@@ -55,6 +55,10 @@ class Categorie(models.Model):
     def __str__(self):
         return self.nume
 
+    # L9T1: url-ul paginii categoriei, folosit in sitemap (Curs 9, slide 20)
+    def get_absolute_url(self):
+        return reverse('categorie', args=[self.nume])
+
 
 # L3T1: brandurile; un brand are mai multe produse (Curs 3, slide 39-41)
 class Brand(models.Model):
