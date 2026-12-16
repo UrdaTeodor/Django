@@ -186,3 +186,88 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# L7T4: sistemul de logging (Curs 7, slide 28-34)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        # L7T4: formatul verbose din curs (slide 29), plus numele functiei, linia si id-ul procesului (slide 31)
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {funcName} {lineno} {process} {message}',
+            'style': '{',
+        },
+        # L7T4: formatul simple din curs (slide 29)
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    # L7T4: "level" inseamna nivelul minim (slide 32), deci debug.log ar primi si mesajele mai grave.
+    # Filtrul lasa sa treaca doar mesajele pentru care functia intoarce True, adica exact nivelul fisierului.
+    # (CRITICAL nu are nevoie de filtru, fiind nivelul cel mai mare.)
+    'filters': {
+        'doar_debug': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda mesaj: mesaj.levelname == 'DEBUG'},
+        'doar_info': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda mesaj: mesaj.levelname == 'INFO'},
+        'doar_warning': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda mesaj: mesaj.levelname == 'WARNING'},
+        'doar_error': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda mesaj: mesaj.levelname == 'ERROR'},
+    },
+    'handlers': {
+        # L7T4: in consola ajung doar WARNING, ERROR si CRITICAL, in formatul simplu (slide 30-31)
+        'console': {
+            'level': 'WARNING',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+        },
+        # L7T4: cate un fisier pentru fiecare nivel, in formatul verbose (slide 30 si 33);
+        # encoding e pentru diacritice, ca la fisierele JSON (Curs 5, slide 41)
+        'file_debug': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': 'debug.log',
+            'formatter': 'verbose',
+            'encoding': 'utf-8',
+            'filters': ['doar_debug'],
+        },
+        'file_info': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': 'info.log',
+            'formatter': 'verbose',
+            'encoding': 'utf-8',
+            'filters': ['doar_info'],
+        },
+        'file_warning': {
+            'level': 'WARNING',
+            'class': 'logging.FileHandler',
+            'filename': 'warning.log',
+            'formatter': 'verbose',
+            'encoding': 'utf-8',
+            'filters': ['doar_warning'],
+        },
+        'file_error': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': 'error.log',
+            'formatter': 'verbose',
+            'encoding': 'utf-8',
+            'filters': ['doar_error'],
+        },
+        'file_critical': {
+            'level': 'CRITICAL',
+            'class': 'logging.FileHandler',
+            'filename': 'critical.log',
+            'formatter': 'verbose',
+            'encoding': 'utf-8',
+        },
+    },
+    # L7T4: logger-ul aplicatiei (slide 34); level DEBUG = accepta toate cele 5 niveluri (slide 32)
+    'loggers': {
+        'tenis_masa': {
+            'handlers': ['console', 'file_debug', 'file_info', 'file_warning', 'file_error', 'file_critical'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+    },
+}

@@ -1,2 +1,4 @@
 __pycache__/
 db.sqlite3
+# L7T4: fisierele de log (se creeaza singure la pornirea serverului)
+*.log

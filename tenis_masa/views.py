@@ -4,6 +4,8 @@ from datetime import datetime
 import os
 import json
 import time
+# L7T4: logging (Curs 7, slide 35)
+import logging
 # L4T3C6: urlencode, pentru linkurile care pastreaza filtrele
 from urllib.parse import urlencode
 
@@ -23,6 +25,9 @@ from django.utils.html import escape
 # L4, L5: modelele si formularele (Curs 4, slide 29; Curs 5, slide 11)
 from .models import Produs, Categorie, TipMesaj, Departament
 from .forms import FiltruProduseForm, ContactForm, ProdusForm, genereaza_cod_cerere, calculeaza_varsta
+
+# L7T4: logger-ul aplicatiei, configurat in LOGGING din settings.py (Curs 7, slide 34-35)
+logger = logging.getLogger('tenis_masa')
 
 # L1T1C3: zilele si lunile in romana
 ZILE = ["Luni", "Marti", "Miercuri", "Joi", "Vineri", "Sambata", "Duminica"]
@@ -396,6 +401,8 @@ def afiseaza_produse(request, produse, categorie):
     # L5T2C9: categoria schimbata: eroare (Curs 5, slide 5) si formularul refacut cu categoria corecta
     if not form.is_valid() and categorie is not None and "categorie" in form.errors:
         messages.error(request, "Pe pagina categoriei „" + categorie.nume + "” nu poti filtra dupa alta categorie. Am pastrat categoria paginii.")
+        # L7T4 WARNING: campul ascuns a fost modificat de utilizator (din url sau din developer tools)
+        logger.warning("Categorie modificata de utilizator: " + request.get_full_path() + ", ip " + str(request.ip_client))
         date_formular["categorie"] = str(categorie.id)
         form = FiltruProduseForm(date_formular, categorie_pagina=categorie)
 
@@ -504,6 +511,8 @@ def afiseaza_produse(request, produse, categorie):
         messages.warning(request, "Nu exista produse care sa respecte filtrele alese. Incearca alte filtre sau reseteaza-le.")
     # L5T1: mesaj de debug cu rezultatul cautarii (Curs 5, slide 5)
     messages.debug(request, "Cautarea a gasit " + str(paginator.count) + " produse, pe " + str(paginator.num_pages) + " pagini de cate " + str(produse_pe_pagina) + ".")
+    # L7T4 DEBUG: parametrii cautarii si rezultatul, pentru verificarea filtrelor si a paginarii
+    logger.debug("Cautare " + request.get_full_path() + ": " + str(paginator.count) + " produse gasite")
 
     # randarea (Curs 2, slide 13; pagina si eroare ca in Curs 4, slide 29)
     return render(request, "tenis_masa/produse.html", {
@@ -547,6 +556,8 @@ def produs(request, id):
     try:
         prod = Produs.objects.get(id=id)
     except Produs.DoesNotExist:
+        # L7T4 WARNING: link vechi catre un produs sters sau cineva incearca id-uri la intamplare
+        logger.warning("Produs inexistent cerut: id " + str(id) + ", ip " + str(request.ip_client))
         return render(request, "tenis_masa/eroare.html", {
             "titlu": "Produs inexistent",
             "mesaj": "Nu exista niciun produs cu id-ul " + str(id) + ".",
@@ -554,6 +565,8 @@ def produs(request, id):
 
     # L4T3C2: K produse aleatoare din aceeasi categorie (order_by('?'), exclude, slicing: Curs 4, slide 19-22)
     similare = Produs.objects.filter(categorie=prod.categorie).exclude(id=prod.id).order_by('?')[:settings.K_PRODUSE_SIMILARE]
+    # L7T4 DEBUG: produsele alese aleator, pentru verificarea selectiei
+    logger.debug("Produse similare pentru produsul " + str(id) + ": " + str(list(similare)))
 
     # L5T1: avertisment pentru stoc limitat sau epuizat (Curs 5, slide 5)
     if prod.stoc == 0:
@@ -674,11 +687,18 @@ def contact(request):
         # request.FILES contine imaginile (multipart/form-data, Curs 5, slide 8)
         form = ContactForm(request.POST, request.FILES)
         if form.is_valid():
-            nume_fisier = salveaza_mesaj(request, form.cleaned_data)
-            # L5T1: mesaj de succes si de debug, afisate si dupa redirect (Curs 5, slide 5 si 7)
-            messages.success(request, "Multumim! Mesajul tau a ajuns la departamentul " + form.cleaned_data["departament"] + ".")
-            messages.debug(request, "Mesajul a fost salvat in fisierul " + nume_fisier + ".")
-            return redirect('contact')
+            try:
+                nume_fisier = salveaza_mesaj(request, form.cleaned_data)
+                # L7T4 INFO: un client a trimis un mesaj
+                logger.info("Mesaj de contact salvat: " + nume_fisier + ", departamentul " + form.cleaned_data["departament"])
+                # L5T1: mesaj de succes si de debug, afisate si dupa redirect (Curs 5, slide 5 si 7)
+                messages.success(request, "Multumim! Mesajul tau a ajuns la departamentul " + form.cleaned_data["departament"] + ".")
+                messages.debug(request, "Mesajul a fost salvat in fisierul " + nume_fisier + ".")
+                return redirect('contact')
+            except OSError as e:
+                # L7T4 CRITICAL: mesajele se salveaza doar pe disc; daca nu merge, se pierd toate pana intervine cineva
+                logger.critical("Mesajele de contact nu pot fi salvate: " + str(e))
+                messages.error(request, "Mesajul nu a putut fi salvat, din cauza unei probleme pe server. Incearca mai tarziu.")
         else:
             # L5T1: mesaj de eroare (Curs 5, slide 5)
             messages.error(request, "Mesajul nu a fost trimis. Corecteaza campurile marcate cu rosu.")
@@ -697,6 +717,9 @@ def contact(request):
         for j in range(len(departamente)):
             lista.append(departamente[j].nume)
         departamente_pe_tip[tipuri[i].nume] = lista
+        # L7T4 ERROR: fara departamente (de exemplu, sterse din admin), tipul acesta de mesaj nu mai poate fi trimis
+        if len(lista) == 0:
+            logger.error("Tipul de mesaj " + tipuri[i].nume + " nu are niciun departament")
 
     # randarea formularului (Curs 5, slide 11)
     return render(request, 'tenis_masa/contact.html', {
@@ -752,8 +775,10 @@ def mesaje(request):
                 try:
                     with open(os.path.join(folder, fisiere[i]), 'r', encoding='utf-8') as f:
                         date_fis = json.load(f)
-                except (OSError, ValueError):
+                except (OSError, ValueError) as e:
                     # fisier sters sau JSON invalid: ignorat
+                    # L7T4 ERROR: mesajul unui client nu mai poate fi citit
+                    logger.error("Fisierul " + fisiere[i] + " din " + departament + " nu poate fi citit: " + str(e))
                     continue
                 if not isinstance(date_fis, dict):
                     continue
@@ -779,6 +804,8 @@ def adauga_produs(request):
             adaos = form.cleaned_data['adaos_comercial']
             produs_nou.pret = round(pret_furnizor * (100 + adaos) / 100, 2)
             produs_nou.save()
+            # L7T4 INFO: un produs nou a aparut in magazin
+            logger.info("Produs adaugat: " + produs_nou.nume + ", " + str(produs_nou.pret) + " lei")
             # L5T1: mesaj de succes, pastrat dupa redirect (Curs 5, slide 5 si 7)
             messages.success(request, "Produsul „" + produs_nou.nume + "” a fost adaugat, cu pretul de vanzare de " + str(produs_nou.pret) + " lei.")
             return redirect(produs_nou.get_absolute_url())
