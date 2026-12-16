@@ -21,6 +21,8 @@ from django.conf import settings
 from django.contrib import messages
 # L5T3C4b: escape, ca mesajul sa nu poata introduce cod HTML in pagina
 from django.utils.html import escape
+# L8T1: raspunsul cu codul de status 403 (Curs 8, slide 26-27)
+from django.http import HttpResponseForbidden
 
 # L4, L5: modelele si formularele (Curs 4, slide 29; Curs 5, slide 11)
 from .models import Produs, Categorie, TipMesaj, Departament
@@ -815,3 +817,15 @@ def adauga_produs(request):
     else:
         form = ProdusForm()
     return render(request, 'tenis_masa/adauga_produs.html', {'form': form})
+
+
+# L8T1: pagina de test /interzis, care raspunde mereu cu eroarea 403, prin template (Curs 8, slide 27)
+def interzis(request):
+    # L8T1C5: contorul paginilor 403, pastrat in sesiune (request.session, Curs 6, slide 42)
+    request.session['nr_403'] = request.session.get('nr_403', 0) + 1
+    return HttpResponseForbidden(render(request, 'tenis_masa/403.html', {
+        'titlu': "",  # L8T1C2: vid, deci template-ul afiseaza "Eroare 403"
+        'mesaj_personalizat': "Pagina /interzis este inchisa pentru toti utilizatorii.",  # L8T1C3
+        'nr_403': request.session['nr_403'],
+        'n_max_403': settings.N_MAX_403,  # L8T1C4
+    }))

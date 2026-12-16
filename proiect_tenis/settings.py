@@ -160,6 +160,8 @@ STOC_MIN = 5
 PROD_PER_PAG = 6
 # L4T3C2: K, numarul de produse aleatoare din aceeasi categorie, pe pagina unui produs
 K_PRODUSE_SIMILARE = 3
+# L8T1C4: peste atatea pagini 403 in aceeasi sesiune, pagina 403 afiseaza un avertisment cu rosu
+N_MAX_403 = 5
 
 
 # L5T1: setarile mesajelor (Curs 5, slide 4); tagurile sunt clasele CSS din nav.css

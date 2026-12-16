@@ -1,0 +1,26 @@
+{% extends "tenis_masa/baza.html" %}
+{# L8T1: template-ul pentru eroarea 403, acces interzis (Curs 8, slide 27) #}
+
+{% block title %}Eroare 403 - TopSpin{% endblock %}
+
+{% block content %}
+    {# L8T1C2: daca titlu e vid, filtrul default afiseaza "Eroare 403" (Curs 2, slide 16) #}
+    <h1>{{ titlu|default:"Eroare 403" }}</h1>
+
+    {# L8T1C1: salutul, dupa cum utilizatorul e logat sau nu (Curs 2, slide 28) #}
+    {% if user.is_authenticated %}
+        <p>Salut {{ user.username }}</p>
+    {% else %}
+        <p>Salut preastimate anonim</p>
+    {% endif %}
+
+    <p>Nu este permis accesul la resursa curenta.</p>
+    {# L8T1C3: mesajul trimis din view, dupa motivul erorii #}
+    <p>{{ mesaj_personalizat }}</p>
+
+    {# L8T1C5: cate pagini 403 a vazut utilizatorul in sesiunea curenta; peste N_MAX_403, avertisment cu rosu (Curs 2, slide 12) #}
+    <p>Numarul de accesari interzise in sesiunea curenta: {{ nr_403 }}</p>
+    {% if nr_403 > n_max_403 %}
+        <p style="color: red;">Atentie! Ai incercat de prea multe ori sa intri pe pagini interzise.</p>
+    {% endif %}
+{% endblock %}

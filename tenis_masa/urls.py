@@ -31,4 +31,6 @@ urlpatterns = [
     path("adauga-produs", views.adauga_produs, name="adauga_produs"),
     # exemplul de paginare din curs (Curs 4, slide 29), pe modelul Ambalaj
     path("ambalaje", views.afisare_produse, name="ambalaje"),
+    # L8T1: pagina de test pentru eroarea 403
+    path("interzis", views.interzis, name="interzis"),
 ]
